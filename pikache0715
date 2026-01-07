@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>公勝-不二事業處 | 尊榮財務試算系統</title>
+    <style>
+        :root {
+            --primary-color: #0c1c35; /* 瑪莎拉蒂深藍 */
+            --accent-color: #7a8ba8;
+            --success-color: #2f855a;
+            --danger-color: #c53030;
+            --cashflow-bg: rgba(235, 244, 255, 0.85);
+        }
+
+        body { 
+            font-family: "PingFang TC", "Microsoft JhengHei", sans-serif; 
+            margin: 0;
+            padding: 20px;
+            color: #2d3748;
+            /* 尊榮瑪莎拉蒂背景 */
+            background: linear-gradient(rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0.65)), 
+                        url('https://images.unsplash.com/photo-1592198084033-aade902d1aae?auto=format&fit=crop&q=80&w=1920') no-repeat center center fixed;
+            background-size: cover;
+        }
+
+        .card { 
+            max-width: 1200px; 
+            margin: 20px auto; 
+            background: rgba(255, 255, 255, 0.94); 
+            backdrop-filter: blur(15px);
+            padding: 50px; 
+            border-radius: 24px; 
+            box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+            border: 1px solid rgba(255,255,255,0.4);
+        }
+        
+        /* 放大品牌標題區 */
+        .header { text-align: center; margin-bottom: 45px; }
+        .header h1 { 
+            color: var(--primary-color); 
+            font-size: 48px; /* 顯著放大標題 */
+            margin: 0; 
+            letter-spacing: 8px; /* 增加字距提升氣勢 */
+            font-weight: 900; 
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        .header p { 
+            color: #4a5568; 
+            font-size: 18px; 
+            margin-top: 15px; 
+            font-weight: 600; 
+            letter-spacing: 2px;
+            border-top: 2px solid var(--primary-color);
+            display: inline-block;
+            padding-top: 10px;
+        }
+
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-bottom: 30px; }
+        .section { background: rgba(247, 250, 252, 0.5); padding: 25px; border-radius: 16px; border: 1px solid #e2e8f0; }
+        .section-title { font-weight: bold; color: var(--primary-color); margin-bottom: 20px; font-size: 1.25em; display: flex; align-items: center; }
+        .section-title::before { content: "◆"; margin-right: 12px; color: var(--primary-color); }
+
+        .input-group { margin-bottom: 20px; }
+        label { display: block; font-size: 1em; color: #2d3748; margin-bottom: 10px; font-weight: 700; }
+        input, select { width: 100%; padding: 14px; border: 2px solid #cbd5e0; border-radius: 10px; font-size: 1.1em; background: #fff; transition: 0.3s; }
+        input:focus { border-color: var(--primary-color); box-shadow: 0 0 10px rgba(12, 28, 53, 0.1); }
+
+        /* 放大試算按鈕 */
+        button { 
+            width: 100%; padding: 22px; 
+            background: linear-gradient(135deg, #0c1c35 0%, #1a365d 100%);
+            color: white; border: none; border-radius: 12px; 
+            font-size: 1.5em; cursor: pointer; font-weight: 900; 
+            transition: 0.4s; letter-spacing: 10px; margin-top: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+        button:hover { transform: translateY(-2px); filter: brightness(1.2); box-shadow: 0 12px 25px rgba(0,0,0,0.4); }
+        
+        #summary { margin: 40px 0; padding: 30px; background: var(--primary-color); color: white; border-radius: 15px; display: none; }
+        .summary-grid { display: flex; justify-content: space-around; text-align: center; }
+        .summary-item b { display: block; font-size: 1.1em; color: #cbd5e0; margin-bottom: 8px; }
+        .summary-item span { font-size: 2em; font-weight: 900; color: #fff; }
+
+        .table-container { overflow-x: auto; max-height: 500px; margin-top: 35px; border-radius: 15px; border: 1px solid #cbd5e0; background: white; }
+        table { width: 100%; border-collapse: collapse; font-size: 1em; }
+        th { position: sticky; top: 0; background: #1a202c; color: #fff; padding: 18px; z-index: 10; font-size: 1.1em; }
+        td { border-bottom: 1px solid #edf2f7; padding: 16px; text-align: right; }
+        
+        .neg { color: var(--danger-color); font-weight: 700; }
+        .pos { color: var(--success-color); font-weight: 700; }
+        
+        /* 淨現金流欄位醒目化 */
+        .cashflow-col { background-color: var(--cashflow-bg); border-left: 3px solid #a3bffa; border-right: 3px solid #a3bffa; font-weight: 900 !important; font-size: 1.1em; }
+        
+        .footer-note { font-size: 14px; color: #718096; text-align: center; margin-top: 40px; font-weight: 500; letter-spacing: 1px; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="header">
+        <h1>公勝-不二事業處</h1>
+        <p>MARQUEE WEALTH MANAGEMENT SYSTEM</p>
+    </div>
+    
+    <div class="grid">
+        <div class="section">
+            <div class="section-title">資產配置參數</div>
+            <div class="input-group">
+                <label>總投入資金 (本金+貸款)</label>
+                <input type="number" id="total_invest" value="2000000">
+            </div>
+            <div class="input-group">
+                <label>預期年化報酬率 (%)</label>
+                <input type="number" id="roi" value="6" step="0.1">
+            </div>
+            <div class="input-group">
+                <label>收益處理方式</label>
+                <select id="dist_type">
+                    <option value="cash">現金配息 (領回支應現金流)</option>
+                    <option value="stock">單位數配股 (滾入帳戶複利)</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>收益發放頻率</label>
+                <select id="freq">
+                    <option value="12">月配息</option>
+                    <option value="4">季配息</option>
+                    <option value="1">年配息</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">槓桿還款設定</div>
+            <div class="input-group">
+                <label>貸款總額 ($)</label>
+                <input type="number" id="loan_amt" value="1000000">
+            </div>
+            <div class="input-group">
+                <label>貸款年利率 (%)</label>
+                <input type="number" id="loan_rate" value="2.5" step="0.01">
+            </div>
+            <div class="input-group">
+                <label>貸款攤還年限 (年)</label>
+                <input type="number" id="loan_years" value="7">
+            </div>
+            <div class="input-group">
+                <label>試算展示年限 (年)</label>
+                <input type="number" id="show_years" value="5">
+            </div>
+        </div>
+    </div>
+
+    <button onclick="calculate()">試算財務表</button>
+
+    <div id="summary">
+        <div class="summary-grid">
+            <div class="summary-item"><b>每月固定月付金</b><span id="loan_summary"></span></div>
+            <div class="summary-item"><b>期末預估資產淨值</b><span id="final_val" style="color:#63b3ed"></span></div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th style="text-align:center">月份</th>
+                    <th>期初價值</th>
+                    <th>保單維護費</th>
+                    <th>進帳收益 (A)</th>
+                    <th>還款月付金 (B)</th>
+                    <th class="cashflow-col">口袋淨現金流 (A-B)</th>
+                    <th>期末價值</th>
+                </tr>
+            </thead>
+            <tbody id="table_body"></tbody>
+        </table>
+    </div>
+    
+    <div class="footer-note">
+        PRECISION & PERFORMANCE | 本報表由「公勝-不二事業處」專業系統生成
+    </div>
+</div>
+
+<script>
+function calculate() {
+    const totalInv = parseFloat(document.getElementById('total_invest').value) || 0;
+    const loanAmt = parseFloat(document.getElementById('loan_amt').value) || 0;
+    const roi = (parseFloat(document.getElementById('roi').value) / 100) || 0;
+    const loanRate = (parseFloat(document.getElementById('loan_rate').value) / 100) || 0;
+    const loanYears = parseInt(document.getElementById('loan_years').value) || 1;
+    const showYears = parseInt(document.getElementById('show_years').value) || 1;
+    const distType = document.getElementById('dist_type').value;
+    const freqSelect = parseInt(document.getElementById('freq').value);
+
+    const mRate = loanRate / 12;
+    const totalM = loanYears * 12;
+    const mPayment = (loanAmt > 0) ? 
+        (loanAmt * mRate * Math.pow(1 + mRate, totalM)) / (Math.pow(1 + mRate, totalM) - 1) : 0;
+
+    let balance = totalInv;
+    const tbody = document.getElementById('table_body');
+    tbody.innerHTML = '';
+    const payoutGap = 12 / freqSelect;
+
+    for (let m = 1; m <= showYears * 12; m++) {
+        let year = Math.ceil(m / 12);
+        let startBal = balance;
+        
+        let fRate = (year === 1) ? 0.002 : (year === 2) ? 0.001816 : (year <= 4) ? 0.0013 : 0;
+        let mgtFee = startBal * fRate + 100;
+
+        let monthlyProfit = startBal * (roi / 12);
+        let actualPayout = 0;
+
+        if (m % payoutGap === 0) {
+            actualPayout = monthlyProfit * payoutGap;
+        }
+
+        if (distType === 'cash') {
+            balance = startBal - mgtFee;
+        } else {
+            actualPayout = 0;
+            balance = startBal + monthlyProfit - mgtFee;
+        }
+
+        let netCash = actualPayout - mPayment;
+
+        let row = `<tr>
+            <td style="text-align:center; font-weight:bold; color: #1a202c;">M ${m}</td>
+            <td>${Math.round(startBal).toLocaleString()}</td>
+            <td class="neg">-${Math.round(mgtFee).toLocaleString()}</td>
+            <td class="${actualPayout > 0 ? 'pos' : ''}">${Math.round(actualPayout).toLocaleString()}</td>
+            <td class="neg">-${Math.round(mPayment).toLocaleString()}</td>
+            <td class="${netCash >= 0 ? 'pos' : 'neg'} cashflow-col">${Math.round(netCash).toLocaleString()}</td>
+            <td><strong>${Math.round(balance).toLocaleString()}</strong></td>
+        </tr>`;
+        tbody.innerHTML += row;
+    }
+
+    document.getElementById('summary').style.display = 'block';
+    document.getElementById('loan_summary').innerText = `$ ${Math.round(mPayment).toLocaleString()}`;
+    document.getElementById('final_val').innerText = `$ ${Math.round(balance).toLocaleString()}`;
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+}
+</script>
+
+</body>
+</html>
